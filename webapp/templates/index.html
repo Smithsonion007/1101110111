@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quantum Chaos Encryption Studio</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__overlay"></div>
+      <div class="hero__content">
+        <h1>Quantum Chaos Encryption Studio</h1>
+        <p>
+          Craft authenticated ECIES payloads, manage elliptic-curve key material,
+          and narrate your engineering intent with the AURUM Master Codex—all from a
+          single immersive workspace.
+        </p>
+        <div class="hero__cta">
+          <a class="button button--primary" href="#workbench">Launch Workbench</a>
+          <a class="button" href="https://github.com" target="_blank" rel="noreferrer">Audit on GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="workbench" class="layout">
+      <section class="panel">
+        <h2>1. Generate Keys</h2>
+        <p>
+          Produce password-protected ECC keypairs in PEM format. Store the private key securely;
+          share the public key with your collaborators.
+        </p>
+        <form id="generate-keys-form" class="form">
+          <label for="key-password">Private key password (optional)</label>
+          <input id="key-password" name="password" type="password" placeholder="change-this-passphrase" />
+          <button class="button button--primary" type="submit">Generate keypair</button>
+        </form>
+        <div class="output-grid">
+          <div class="output">
+            <div class="output__header">
+              <h3>Private Key (PEM)</h3>
+              <button class="button button--ghost" data-copy-target="private-key-output">Copy</button>
+            </div>
+            <textarea id="private-key-output" readonly></textarea>
+          </div>
+          <div class="output">
+            <div class="output__header">
+              <h3>Public Key (PEM)</h3>
+              <button class="button button--ghost" data-copy-target="public-key-output">Copy</button>
+            </div>
+            <textarea id="public-key-output" readonly></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. Encrypt Message</h2>
+        <p>
+          Encrypt sensitive data for any recipient using ephemeral ECDH and AES-GCM. All metadata is bundled into a
+          deterministic JSON envelope ready for audit trails.
+        </p>
+        <form id="encrypt-form" class="form">
+          <label for="encrypt-public-key">Recipient public key (PEM)</label>
+          <textarea id="encrypt-public-key" name="public_key" placeholder="-----BEGIN PUBLIC KEY-----" required></textarea>
+
+          <label for="plaintext">Plaintext</label>
+          <textarea id="plaintext" name="plaintext" placeholder="Confidential build artifact" required></textarea>
+
+          <label for="aad">Associated data (optional)</label>
+          <input id="aad" name="aad" type="text" placeholder="build-id:1234" />
+
+          <label for="author">Author metadata</label>
+          <input id="author" name="author" type="text" value="web-client" />
+
+          <button class="button button--primary" type="submit">Encrypt payload</button>
+        </form>
+        <div class="output">
+          <div class="output__header">
+            <h3>Encrypted Payload</h3>
+            <button class="button button--ghost" data-copy-target="payload-output">Copy</button>
+          </div>
+          <textarea id="payload-output" readonly></textarea>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>3. Decrypt Payload</h2>
+        <p>
+          Load an encrypted payload to verify authenticity and recover the original plaintext. The interface will
+          auto-populate with the most recent encrypted bundle so you can test round-trips instantly.
+        </p>
+        <form id="decrypt-form" class="form">
+          <label for="decrypt-private-key">Recipient private key (PEM)</label>
+          <textarea id="decrypt-private-key" name="private_key" placeholder="-----BEGIN ENCRYPTED PRIVATE KEY-----" required></textarea>
+
+          <label for="decrypt-password">Private key password (if set)</label>
+          <input id="decrypt-password" name="password" type="password" placeholder="change-this-passphrase" />
+
+          <label for="decrypt-aad">Associated data override (optional)</label>
+          <input id="decrypt-aad" name="aad" type="text" placeholder="build-id:1234" />
+
+          <label for="payload-input">Encrypted payload JSON</label>
+          <textarea id="payload-input" name="payload" placeholder="{ \"ephemeral_public_key\": ... }" required></textarea>
+
+          <button class="button button--primary" type="submit">Decrypt payload</button>
+        </form>
+        <div class="output">
+          <div class="output__header">
+            <h3>Recovered Plaintext</h3>
+            <button class="button button--ghost" data-copy-target="plaintext-output">Copy</button>
+          </div>
+          <textarea id="plaintext-output" readonly></textarea>
+        </div>
+      </section>
+
+      <section class="panel panel--secondary">
+        <h2>4. AURUM Codex Companion</h2>
+        <p>
+          Need a review-ready narrative to accompany your change? Paste the generated payload metadata and let the
+          Codex assistant craft a senior-engineer response with verifiable steps.
+        </p>
+        <ol>
+          <li>Run <code>python -m aurum_codex.assistant &quot;Describe encryption launch&quot; --json</code>.</li>
+          <li>Capture the CLI output in your favorite editor or knowledge base.</li>
+          <li>Attach encrypted payloads and audit logs generated from this studio for a complete delivery package.</li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Built with vetted cryptography, deterministic payloads, and human-centered developer experience.
+        View the source, run the tests, and keep shipping safely.
+      </p>
+    </footer>
+
+    <script>
+      const notify = (message, type = "info") => {
+        const banner = document.createElement("div");
+        banner.className = `toast toast--${type}`;
+        banner.textContent = message;
+        document.body.appendChild(banner);
+        setTimeout(() => {
+          banner.classList.add("toast--visible");
+        }, 10);
+        setTimeout(() => {
+          banner.classList.remove("toast--visible");
+          setTimeout(() => banner.remove(), 300);
+        }, 3200);
+      };
+
+      const copyToClipboard = (elementId) => {
+        const element = document.getElementById(elementId);
+        if (!element || !element.value) {
+          notify("Nothing to copy yet", "warn");
+          return;
+        }
+        element.select();
+        document.execCommand("copy");
+        notify("Copied to clipboard", "success");
+      };
+
+      document.querySelectorAll("[data-copy-target]").forEach((button) => {
+        button.addEventListener("click", () => copyToClipboard(button.dataset.copyTarget));
+      });
+
+      const latest = {
+        payload: null,
+      };
+
+      const generateKeysForm = document.getElementById("generate-keys-form");
+      const encryptForm = document.getElementById("encrypt-form");
+      const decryptForm = document.getElementById("decrypt-form");
+
+      generateKeysForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const password = document.getElementById("key-password").value || null;
+        try {
+          const response = await fetch("/api/generate-keys", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password }),
+          });
+          if (!response.ok) {
+            throw new Error("Failed to generate keys");
+          }
+          const data = await response.json();
+          document.getElementById("private-key-output").value = data.private_key_pem;
+          document.getElementById("public-key-output").value = data.public_key_pem;
+          document.getElementById("encrypt-public-key").value = data.public_key_pem;
+          document.getElementById("decrypt-private-key").value = data.private_key_pem;
+          notify("Keypair generated successfully", "success");
+        } catch (error) {
+          console.error(error);
+          notify(error.message || "Key generation failed", "error");
+        }
+      });
+
+      encryptForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const payload = {
+          public_key_pem: document.getElementById("encrypt-public-key").value,
+          plaintext: document.getElementById("plaintext").value,
+          associated_data: document.getElementById("aad").value || null,
+          author: document.getElementById("author").value || "web-client",
+        };
+        try {
+          const response = await fetch("/api/encrypt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            const errorBody = await response.json();
+            throw new Error(errorBody.detail || "Encryption failed");
+          }
+          const data = await response.json();
+          const prettyPayload = JSON.stringify(data.payload, null, 2);
+          document.getElementById("payload-output").value = prettyPayload;
+          document.getElementById("payload-input").value = prettyPayload;
+          latest.payload = data.payload;
+          notify("Payload encrypted", "success");
+        } catch (error) {
+          console.error(error);
+          notify(error.message || "Encryption failed", "error");
+        }
+      });
+
+      decryptForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        let payload;
+        const payloadText = document.getElementById("payload-input").value;
+        try {
+          payload = payloadText ? JSON.parse(payloadText) : latest.payload;
+        } catch (error) {
+          notify("Payload JSON is invalid", "error");
+          return;
+        }
+        if (!payload) {
+          notify("Provide an encrypted payload first", "warn");
+          return;
+        }
+        const request = {
+          private_key_pem: document.getElementById("decrypt-private-key").value,
+          password: document.getElementById("decrypt-password").value || null,
+          associated_data: document.getElementById("decrypt-aad").value || null,
+          payload,
+        };
+        try {
+          const response = await fetch("/api/decrypt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(request),
+          });
+          if (!response.ok) {
+            const errorBody = await response.json();
+            throw new Error(errorBody.detail || "Decryption failed");
+          }
+          const data = await response.json();
+          document.getElementById("plaintext-output").value = data.plaintext;
+          notify("Payload decrypted", "success");
+        } catch (error) {
+          console.error(error);
+          notify(error.message || "Decryption failed", "error");
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "author": "Sample Author",
+  "encryption_timestamp": "2025-01-18T00:00:00+00:00",
+  "payload": {
+    "ephemeral_public_key": "BBoX3Y7YL7MDQonVwvBr9P0oR8kYcQZGfDYy4Yhy+3m7sW5sUzAVOWe/ArUKQ++/W7wC1utbhf+YlV5G2EtbtPk=",
+    "salt": "S0d0b1h5T2dCV0dHVzBnTQ==",
+    "nonce": "VFdGc29zM3B6VQ==",
+    "ciphertext": "iIb9JYJQWRJDRW0pP0SknW3Hh9h2a0g70FQ=",
+    "associated_data": "demo"
+  }
+}
